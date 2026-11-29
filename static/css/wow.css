@@ -1,0 +1,2609 @@
+/* CRVU WOW — альтернативное оформление. Подключается после style.css и меняет только вид:
+   разметка, данные, расчёт стоимости и поведение остаются прежними.
+   Правила (цвет, шрифт, отступы, кнопки, карточки, состояния) — design-system/crvu/MASTER.md.
+
+   Идея — выставочный зал: светлый тёплый «бетонный» пол, белые панели, графит конструкций и
+   фирменный оранжевый ЦРВУ. Одна гарнитура (Onest), обычный регистр, без курсива и без бирюзы.
+   Видео сборки стенда — на первом экране и в «окне» перед подвалом, между ними — панели блоков. */
+
+/* ---------- Шрифты: Noto Serif Display (заголовки) + Golos Text (текст и управление) ----------
+   Оба — с полной кириллицей, переменные по насыщенности, OFL. Высота строчных у пары почти одна
+   (0,536 и 0,53) — заголовки и текст стоят в одном ритме. ₽ — в латинском расширенном наборе Golos */
+
+@font-face {
+  font-family: "Golos Text";
+  src: url("../fonts/golos-cyrillic.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "Golos Text";
+  src: url("../fonts/golos-latin.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Golos Text";
+  src: url("../fonts/golos-latin-ext.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+20A0-20AB, U+20AD-20C4, U+2113, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Noto Serif Display";
+  src: url("../fonts/noto-serif-display-cyrillic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "Noto Serif Display";
+  src: url("../fonts/noto-serif-display-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------- Токены ---------- */
+
+:root {
+  /* Цвет */
+  --paper: #EEECE9;
+  --paper-rgb: 238 236 233;
+  --edge: #E0DCD7;
+  --surface: #FFFFFF;
+  --ink: #282425;
+  --ink-soft: #3F393A;
+  --muted: #615A5B;
+  --line: #D8D3CD;
+  --line-strong: #B8B0A9;
+  --shade: 40 36 37;
+  --veil: 255 255 255;
+
+  --brand: #F15A2B;
+  --brand-strong: #D73E0E;
+  --brand-strong-hover: #BF370D;
+  --brand-text: #B5340C;
+  --brand-tint: rgb(241 90 43 / 0.1);
+
+  --deep: #282425;
+  --on-deep: #F4F2EF;
+  --on-deep-soft: #BDB5AF;
+  --on-deep-line: rgb(244 242 239 / 0.16);
+  --brand-on-deep: #FF8A63;
+
+  --hall-light: #B3AEAF;
+
+  /* Шрифт: заголовки — Noto Serif Display, текст и управление — Golos Text */
+  --font: "Golos Text", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Noto Serif Display", "Times New Roman", Georgia, serif;
+  --fw-display: 500;
+  --fs-small: 0.875rem;
+  --fs-label: 1rem;
+  --fs-body: 1.0625rem;
+  --fs-lead: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
+  --fs-h3: clamp(1.125rem, 1.05rem + 0.3vw, 1.375rem);
+  --fs-h2: clamp(2.25rem, 1.4rem + 2.8vw, 4.25rem);
+  --fs-display: clamp(2.5rem, 1rem + 3.6vw, 5rem);
+  --fs-hero: var(--fs-display);
+  --fs-xl: var(--fs-h2);
+
+  /* Сетка, скругления, глубина */
+  --stack-pad: clamp(0.5rem, 0.3rem + 0.6vw, 0.875rem);
+  --section-pad: clamp(3.25rem, 2rem + 4.5vw, 7rem);
+  --radius-panel: clamp(1.5rem, 1rem + 1.8vw, 2.5rem);
+  --radius-card: 1.25rem;
+  --radius-control: 0.875rem;
+  --radius-media: 0.75rem;
+  --shadow-float: 0 18px 44px -18px rgb(var(--shade) / 0.42);
+  --shadow-lift: 0 2rem 5rem -1.5rem rgb(var(--shade) / 0.45);
+  --focus-ring: 3px solid var(--brand);
+
+  --dur: 180ms;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--fs-body);
+}
+
+::selection {
+  background: rgb(241 90 43 / 0.24);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* ---------- Кнопки ---------- */
+
+.btn {
+  min-height: 3rem;
+  gap: 0.5rem;
+  padding-inline: 1.375rem;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: background-color var(--dur), border-color var(--dur), color var(--dur), transform var(--dur);
+}
+
+.btn-lg {
+  min-height: 3.5rem;
+  padding-inline: 1.75rem;
+  font-size: var(--fs-body);
+}
+
+.btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.btn-primary {
+  border-color: var(--brand-strong);
+  background: var(--brand-strong);
+  color: #FFFFFF;
+}
+
+.btn-primary:hover {
+  border-color: var(--brand-strong-hover);
+  background: var(--brand-strong-hover);
+}
+
+.btn-outline,
+.btn-secondary,
+.is-paper .btn-secondary {
+  border: 1.5px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+}
+
+.btn-outline:hover,
+.btn-secondary:hover,
+.is-paper .btn-secondary:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.btn-quiet,
+.is-paper .btn-quiet {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.btn-quiet:hover {
+  border-color: var(--ink);
+  background: var(--surface);
+}
+
+.btn[disabled],
+.btn[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- Шапка: плавающая белая панель ---------- */
+
+.site-header {
+  top: calc(0.625rem + env(safe-area-inset-top, 0px));
+  right: var(--stack-pad);
+  left: var(--stack-pad);
+  height: var(--header-h);
+  padding: 0 0.5rem 0 1rem;
+  border: 1px solid rgb(255 255 255 / 0.9);
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.9);
+  box-shadow: var(--shadow-float);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+  --ink-soft: #3F393A;
+  --muted: #4F4849;
+  --brand-text: #B5340C;
+}
+
+.menu-toggle {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.site-nav {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.site-nav a {
+  border-radius: var(--radius-control);
+  font-weight: 600;
+}
+
+.site-nav a:hover {
+  background: var(--paper);
+}
+
+.site-nav a[aria-current="page"] {
+  text-decoration-color: var(--brand);
+}
+
+@media (min-width: 860px) {
+  .site-header {
+    top: 0.875rem;
+    right: max(var(--stack-pad), calc((100vw - 92rem) / 2));
+    left: max(var(--stack-pad), calc((100vw - 92rem) / 2));
+    height: 4.5rem;
+    padding: 0 0.625rem 0 1.5rem;
+  }
+
+  .logo-mark {
+    height: 2.875rem;
+  }
+
+  .site-nav {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .site-nav a {
+    min-height: 2.75rem;
+    padding: 0 0.875rem;
+    border-radius: var(--radius-pill);
+    color: var(--ink-soft);
+    font-weight: 500;
+    opacity: 1;
+  }
+
+  .site-nav a:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  /* Текущий раздел — фирменная черта под словом */
+  .site-nav a[aria-current="page"] {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--brand);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.45em;
+  }
+
+  .header-contacts {
+    border-left-color: var(--line);
+  }
+
+  .site-nav .header-contacts .header-email {
+    color: var(--muted);
+  }
+
+  .header-cta {
+    min-height: 3.25rem;
+  }
+}
+
+/* Линия прокрутки — по верхнему краю окна, над плавающей шапкой */
+.gauge {
+  inset: 0 0 auto;
+}
+
+.gauge-track {
+  background: transparent;
+}
+
+/* ---------- Первый экран: одна композиция — кадр со стендом, текст поверх, шкала этапов под кадром ----------
+   Где стенд в кадре (замер по сетке на всех этапах сборки и в петле; камера неподвижна): колонна-цилиндр —
+   от ≈33 % ширины, светодиодный фриз — 40–98 % ширины и 20–40 % высоты, стойка ресепшн — 38–58 % ширины,
+   постамент — до ≈88 % высоты. Левая треть кадра (0–32 %) во всех кадрах — только окна и пол.
+
+   Широкий экран: кадр — во всю ширину, высота — по экрану (под кадром остаётся шкала), рамка не уже
+   16 : 9 и не шире 2,4 : 1: видна вся ширина кадра и ≥74 % высоты (object-position 50% 55%: стенд с фризом
+   и постаментом целиком). Заголовок, подпись и кнопки — поверх кадра в левой трети; под ними — мягкая
+   локальная подложка цвета бумаги, которая гаснет к 36 % ширины, до колонны стенда. Видео не затемняется.
+
+   Телефон и планшет: в узком кадре стенд и текст рядом не помещаются. Кадр — высокий: вверху стенд полосой
+   без обрезки (7 : 5, 98% 50%), ниже кадр продолжается тем же залом в размытии (постер петли), текст —
+   поверх этой части, на мягкой подложке. Под кадром — шкала этапов */
+
+.hero {
+  --on-scene: var(--ink);
+  --on-scene-soft: var(--ink-soft);
+  --on-scene-line: var(--line-strong);
+  --hero-dim-line: var(--brand);
+  --hero-halo: none;
+  --frame-w: calc(100vw - 2 * var(--stack-pad));
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: calc(var(--header-h) + env(safe-area-inset-top, 0px) + clamp(1rem, 0.75rem + 0.75vw, 1.75rem)) var(--stack-pad)
+    max(clamp(2rem, 1.5rem + 2vw, 3.5rem), var(--fab-clearance));
+  color: var(--ink);
+}
+
+.hero-scroll {
+  display: none;
+}
+
+.hero-stage {
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Кадр: видео и текст — в одной ячейке сетки, текст сверху */
+.hero-frame {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--edge);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, var(--shadow-lift);
+  isolation: isolate;
+}
+
+.hero-frame > .hero-media,
+.hero-frame > .hero-copy {
+  grid-area: 1 / 1;
+}
+
+.hero-media {
+  position: relative;
+  inset: auto;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  overflow: hidden;
+  background: transparent;
+  pointer-events: none;
+}
+
+.hero-video {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  width: 100%;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* Текст поверх кадра */
+.hero-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 100%;
+  text-shadow: none;
+}
+
+.hero-title {
+  max-width: 11em;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(2.125rem, 1.4rem + 2.6vw, 4.25rem);
+  font-weight: var(--fw-display);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* Подзаголовок — под короткой размерной линией, как подпись на плане стенда */
+.hero-lead {
+  max-width: 26ch;
+  margin-top: clamp(1rem, 0.75rem + 0.75vw, 1.5rem);
+  padding-top: 1rem;
+  color: var(--ink-soft);
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  font-weight: 450;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+
+.hero-lead::before {
+  width: 4rem;
+}
+
+.hero-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  width: min(100%, 20rem);
+  margin-top: clamp(1.25rem, 1rem + 0.75vw, 1.75rem);
+}
+
+.hero-actions .btn {
+  flex: none;
+  min-height: 3.25rem;
+  padding-inline: 1.25rem;
+  font-size: var(--fs-label);
+}
+
+/* Вторая кнопка — сплошная белая: отличается от оранжевой и читается на любом кадре */
+.hero .btn-secondary {
+  border-color: var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.hero .btn-secondary:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.hero-facts {
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 1.125rem;
+  padding: 0;
+  border: 0;
+  color: var(--ink-soft);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  text-shadow: none;
+}
+
+.hero-facts li {
+  display: inline-flex;
+  align-items: center;
+}
+
+.hero-facts li::before {
+  width: 0.375rem;
+  height: 0.375rem;
+  margin: 0 0.5rem 0 0;
+}
+
+/* Текст не затухает при прокрутке (прежний «уход первого экрана», main.js → --hero-exit) */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* «Смотреть сборку ещё раз» — в правом верхнем углу кадра, над потолком: не на стенде и не на тексте */
+.build-replay {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 3;
+  min-height: 2.75rem;
+  padding-inline: 1rem 1.25rem;
+  border-color: var(--surface);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  font-size: var(--fs-small);
+}
+
+.build-replay svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- Телефон и планшет стоя: одна рамка — вверху стенд полосой без обрезки, сразу под ней шкала этапов,
+   ниже — текст; кадр продолжается вниз тем же залом в размытии (постер петли), текст — на мягкой подложке ---- */
+@media (max-width: 699px), (max-aspect-ratio: 1/1) {
+  .hero {
+    --band-h: calc(var(--frame-w) * 5 / 7);
+  }
+
+  .hero-stage {
+    grid-template-rows: auto auto;
+    gap: 0;
+    overflow: hidden;
+    border-radius: var(--radius-panel);
+    background: var(--edge);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, var(--shadow-lift);
+    isolation: isolate;
+  }
+
+  /* Рамка кадра — сама сцена: видео, шкала и текст — в одной сетке */
+  .hero-frame {
+    display: contents;
+  }
+
+  .hero-frame > .hero-media {
+    grid-area: 1 / 1 / 3 / 2;
+    position: relative;
+    inset: auto;
+  }
+
+  /* Продолжение зала: постер готового стенда, сильно размытый */
+  .hero-media::before {
+    content: "";
+    position: absolute;
+    inset: -10%;
+    background: url("../video/pre-video-poster.webp") 60% 70% / cover no-repeat;
+    filter: blur(26px) saturate(1.1);
+    opacity: 0.55;
+  }
+
+  .hero-video {
+    z-index: 1;
+    height: var(--band-h);
+    object-fit: cover;
+    object-position: 98% 50%;
+    /* Нижний край полосы мягко растворяется в размытом зале — без шва */
+    -webkit-mask-image: linear-gradient(#000 88%, transparent);
+    mask-image: linear-gradient(#000 88%, transparent);
+  }
+
+  /* Шкала — сразу под полосой со стендом */
+  .hero-stage .build {
+    position: relative;
+    z-index: 2;
+    grid-area: 1 / 1;
+    padding: calc(var(--band-h) + 0.875rem) clamp(1.25rem, 1rem + 2vw, 2.5rem) 0.75rem;
+    background: linear-gradient(transparent var(--band-h), rgb(var(--paper-rgb) / 0.8) calc(var(--band-h) + 0.5rem));
+  }
+
+  .hero-frame > .hero-copy {
+    grid-area: 2 / 1;
+    padding: 1rem clamp(1.25rem, 1rem + 2vw, 2.5rem) clamp(1.25rem, 1rem + 2vw, 2.5rem);
+    background: rgb(var(--paper-rgb) / 0.8);
+  }
+
+  .hero-actions {
+    width: 100%;
+    max-width: 26rem;
+    margin-top: 1.25rem;
+  }
+
+  .hero-lead {
+    margin-top: 0.875rem;
+  }
+
+  .hero-facts {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.125rem 1rem;
+    margin-top: 0.875rem;
+  }
+}
+
+/* Планшет стоя: кадр шире — полоса 16 : 9 без обрезки */
+@media (min-width: 700px) and (max-aspect-ratio: 1/1) {
+  .hero {
+    --band-h: calc(var(--frame-w) * 9 / 16);
+  }
+
+  .hero-video {
+    object-position: 50% 50%;
+  }
+
+  .hero-actions {
+    flex-direction: row;
+    width: auto;
+    max-width: none;
+  }
+
+  .hero-facts {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+  }
+}
+
+/* ---- Широкий экран: кадр почти во весь экран, текст — в левой трети поверх видео ---- */
+@media (min-width: 700px) and (min-aspect-ratio: 1/1) {
+  .hero-frame {
+    height: clamp(calc(var(--frame-w) / 2.4), calc(100svh - var(--header-h) - 10.5rem), calc(var(--frame-w) * 9 / 16));
+  }
+
+  .hero-video {
+    bottom: 0;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 55%;
+  }
+
+  /* Мягкая подложка под текстом: цвет бумаги слева, гаснет к 36 % ширины — до колонны стенда (≈33 %) */
+  .hero-media::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 2;
+    width: 36%;
+    background: linear-gradient(90deg, rgb(var(--paper-rgb) / 0.86) 0%, rgb(var(--paper-rgb) / 0.8) 62%, rgb(var(--paper-rgb) / 0) 100%);
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: min(30%, 34rem);
+    padding: clamp(1.5rem, 1rem + 1.5vw, 3rem) 0 clamp(1.5rem, 1rem + 1.5vw, 3rem) clamp(1.5rem, 1rem + 1.75vw, 3.25rem);
+  }
+
+  .hero-title {
+    font-size: clamp(1.75rem, 0.9rem + 2.45vw, 4.5rem);
+  }
+
+  .hero-actions {
+    width: 100%;
+    max-width: 20rem;
+  }
+
+  /* Шкала не уходит под плавающую кнопку «Связаться» в правом нижнем углу */
+  .hero-stage .build {
+    padding-inline-end: calc(var(--fab-size) + 9rem);
+  }
+}
+
+/* Низкий широкий экран (ноутбук 720 px, телефон боком): текст компактнее — факты не показываются */
+@media (min-width: 700px) and (max-height: 700px) and (min-aspect-ratio: 1/1) {
+  .hero-facts {
+    display: none;
+  }
+}
+
+/* Телефон боком: заголовок и подпись мельче, кнопки ниже — весь текст в левой трети кадра */
+@media (min-width: 700px) and (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .hero-title {
+    font-size: 1.5rem;
+  }
+
+  .hero-lead {
+    margin-top: 0.5rem;
+    padding-top: 0.625rem;
+    font-size: 0.875rem;
+  }
+
+  .hero-actions {
+    gap: 0.375rem;
+    margin-top: 0.75rem;
+  }
+
+  .hero-actions .btn {
+    min-height: 2.75rem;
+    font-size: 0.875rem;
+  }
+
+  .hero-copy {
+    padding-block: 1rem;
+  }
+}
+
+/* ---- Шкала этапов под кадром ---- */
+.build {
+  display: grid;
+  gap: 0.875rem;
+  padding-inline: clamp(0.5rem, 0.25rem + 1vw, 1.5rem);
+}
+
+.build-track {
+  position: relative;
+  display: block;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.build-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--brand);
+  transform: scaleX(var(--progress, 1));
+  transform-origin: left center;
+}
+
+.build-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.625rem 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: build;
+}
+
+.build-steps li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  min-width: 0;
+  color: var(--ink-soft);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  counter-increment: build;
+  transition: color 0.45s var(--ease);
+}
+
+/* Номер этапа — антиквой: этапы и правда идут по порядку */
+.build-steps li::before {
+  content: counter(build, decimal-leading-zero);
+  flex: none;
+  color: var(--brand-text);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+  transition: color 0.45s var(--ease);
+}
+
+/* Пока идёт сборка (класс is-live — у сцены, hero-build.js): пройденные — графитом, текущий — темнее,
+   полужирным, с оранжевым номером */
+/* Впереди — тот же тёмный тон, но обычной насыщенности и с серым номером: читаются (≥4,5 : 1 на любом кадре),
+   но не спорят с текущим этапом */
+.is-live .build-steps li {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.is-live .build-steps li::before {
+  color: var(--line-strong);
+}
+
+.is-live .build-steps li.is-done,
+.is-live .build-steps li.is-done::before {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.is-live .build-steps li.is-active {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.is-live .build-steps li.is-active::before {
+  color: var(--brand-text);
+}
+
+/* Совсем узкая сцена (экран 320 px) — этапы в две колонки */
+@container (max-width: 20rem) {
+  .build-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Шесть этапов в строку — когда сама сцена достаточно широкая (а не экран) */
+@container (min-width: 42rem) {
+  .build-steps {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* Небольшая сцена: «Смотреть сборку ещё раз» — только значок 44 × 44, подпись — для экранного диктора */
+@container (max-width: 44rem) {
+  .build-replay {
+    width: 2.75rem;
+    padding: 0;
+  }
+
+  .build-replay .build-replay-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .build-steps li,
+  .build-steps li::before {
+    transition: none;
+  }
+}
+
+/* ---------- Подложка блоков главной ---------- */
+
+.wow-stack {
+  position: relative;
+  display: grid;
+  gap: var(--stack-pad);
+  padding: var(--stack-pad);
+  border-radius: var(--radius-panel);
+  background: var(--edge);
+}
+
+.wow-stack > .section.is-paper {
+  --on-scene: var(--ink);
+  --on-scene-soft: var(--muted);
+  --on-scene-line: var(--line-strong);
+  --text-on-scene: none;
+  --text-on-scene-soft: none;
+  --brand-on-scene: var(--brand-text);
+  --paper-sheer-alpha: 1;
+  padding-block: var(--section-pad);
+  border: 0;
+  border-radius: calc(var(--radius-panel) - var(--stack-pad) / 2);
+  background: var(--paper);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  overflow: clip;
+}
+
+.wow-stack > .section .container {
+  max-width: 86rem;
+}
+
+/* Заголовок блока — крупный плотный гротеск; над ним короткая размерная линия плана */
+.wow-stack .section-title {
+  max-width: 14em;
+  color: var(--ink);
+  font-size: var(--fs-h2);
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  text-shadow: none;
+  text-wrap: balance;
+}
+
+.wow-stack .section-title::before {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 0.5625rem;
+  margin-bottom: clamp(1.25rem, 0.8rem + 1vw, 1.75rem);
+  border-inline: 1.5px solid var(--brand);
+  background: linear-gradient(var(--brand), var(--brand)) center / 100% 1.5px no-repeat;
+}
+
+.wow-stack .section-lead {
+  max-width: 38rem;
+  color: var(--muted);
+  font-size: var(--fs-lead);
+  line-height: 1.45;
+  text-shadow: none;
+}
+
+/* ---------- Реализовано: карточки проектов ---------- */
+
+.wow-stack .projects-head {
+  align-items: end;
+  margin-bottom: clamp(2rem, 1.2rem + 2.4vw, 3.5rem);
+}
+
+.wow-stack .projects-head > div {
+  max-width: 56rem;
+}
+
+.wow-stack .projects-head .section-title {
+  font-size: var(--fs-h2);
+  line-height: 0.96;
+}
+
+.wow-stack .projects-head .section-lead {
+  font-size: var(--fs-lead);
+}
+
+.projects-all {
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 0.5rem 0 1.375rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  text-decoration: none;
+  text-shadow: none !important;
+  transition: background-color var(--dur), color var(--dur);
+}
+
+.projects-all:hover {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.projects-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--brand-strong);
+  color: #FFFFFF;
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+/* Карточка — белая панель с тонкой границей; действия прижаты к низу */
+.project-card,
+.stand-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  scroll-margin: calc(var(--header-h) + 2rem) var(--gutter) 1rem;
+  transition: border-color var(--dur);
+}
+
+.project-card:hover,
+.stand-card:hover {
+  border-color: var(--line-strong);
+}
+
+.project-card:focus-within,
+.stand-card:focus-within {
+  border-color: var(--ink);
+}
+
+.project-open,
+.stand-open {
+  scroll-margin: calc(var(--header-h) + 2rem) var(--gutter) 1rem;
+  display: grid;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-media);
+  background: none;
+  text-align: left;
+}
+
+.project-open:focus-visible,
+.stand-open:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.project-open:focus-visible .project-media,
+.stand-open:focus-visible .stand-media {
+  outline: none;
+}
+
+.project-media,
+.stand-media {
+  margin: 0;
+  border-radius: var(--radius-media);
+  background: var(--edge);
+}
+
+.wow-stack .project-body {
+  gap: 0.375rem;
+  padding: 1rem 0.5rem 0;
+  text-shadow: none;
+}
+
+.project-event {
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.project-title {
+  font-weight: 600;
+}
+
+.project-facts > span + span {
+  border-left-color: var(--line);
+}
+
+/* Число фото — тихая строка с фирменной точкой */
+.project-more {
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.project-more::before {
+  content: "";
+  display: inline-block;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  margin-right: -0.5rem;
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+/* Лента «Реализовано»: на широком экране четыре карточки в ряд, уже — листается вбок */
+.project-grid {
+  gap: 1rem;
+  align-items: stretch;
+}
+
+@media (max-width: 1199px) {
+  .project-grid {
+    grid-auto-columns: min(84%, 24rem);
+    gap: 0.75rem;
+  }
+}
+
+/* ---------- Калькулятор ---------- */
+
+.wow-stack > .section.configurator.is-paper {
+  background: var(--paper);
+}
+
+.cfg-layout {
+  gap: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+}
+
+.cfg-intro .section-head {
+  max-width: 44rem;
+}
+
+.cfg-plan {
+  max-width: 24rem;
+  margin: 0;
+}
+
+.cfg-plan svg,
+.is-paper .cfg-plan svg {
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.plan-wall {
+  stroke: var(--ink);
+}
+
+.plan-size,
+.plan-scale {
+  fill: var(--muted);
+}
+
+.cfg-plan-caption {
+  color: var(--muted);
+  font-size: var(--fs-small);
+  text-shadow: none;
+}
+
+/* Форма — без общей панели: каждый вопрос — отдельная белая карточка */
+.cfg-form,
+.is-paper .cfg-form {
+  gap: 0.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--ink);
+}
+
+.cfg-form > .field,
+.cfg-form > .cfg-more {
+  padding: clamp(1.25rem, 1rem + 0.8vw, 1.75rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+/* Легенда — заголовок карточки, а не надпись на рамке */
+.cfg-form > .field > legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 1.125rem;
+  color: var(--ink);
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.cfg-form > .field > legend + * {
+  clear: both;
+}
+
+.cfg-dim label {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.stepper,
+.is-paper .cfg-form .stepper {
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.stepper-btn {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.stepper-btn:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.stepper-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.stepper-btn:disabled {
+  border-color: transparent;
+  background: transparent;
+}
+
+.stepper:focus-within {
+  border-color: var(--ink);
+}
+
+.cfg-area {
+  padding-top: 0.875rem;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.cfg-area span {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.cfg-area-value {
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+/* Чипсы: пилюли на светлом полу; выбранная — графит */
+.chip span,
+.cfg-form .chip span {
+  min-height: 2.875rem;
+  padding: 0 1.125rem;
+  border-color: var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.chip:hover span {
+  border-color: var(--ink-soft);
+}
+
+.chip input:checked + span,
+.cfg-form .chip input:checked + span {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.chip input:focus-visible + span {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Тип стенда — плитки со схемой стен сверху */
+.cfg-types {
+  gap: 0.5rem;
+}
+
+.cfg-types .chip > span {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  min-height: 6.25rem;
+  padding: 0.875rem 0.5rem;
+  border-radius: var(--radius-control);
+  text-align: center;
+}
+
+.chip .chip-label,
+.cfg-form .chip .chip-label,
+.cfg-form .chip input:checked + span .chip-label {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  box-shadow: none;
+  font: inherit;
+}
+
+.chip-plan {
+  width: 2.75rem;
+  height: auto;
+  overflow: visible;
+}
+
+.chip-plan-floor {
+  fill: var(--brand-tint);
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+  opacity: 0.8;
+}
+
+.chip-plan-wall {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: square;
+}
+
+.chip input:checked + span .chip-plan-floor {
+  fill: var(--brand);
+  stroke: var(--brand);
+  opacity: 1;
+}
+
+.cfg-levels {
+  gap: 0.5rem;
+}
+
+.cfg-level-text {
+  margin-top: 0.875rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--ink-soft);
+}
+
+.cfg-more {
+  border: 0;
+}
+
+.cfg-more-summary {
+  flex-wrap: wrap;
+  column-gap: 0.625rem;
+  row-gap: 0;
+  min-height: 2.75rem;
+  color: var(--ink);
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.cfg-more-summary .field-optional {
+  flex: 1 1 auto;
+  color: var(--muted);
+  font-size: var(--fs-label);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.cfg-more-summary::after {
+  order: 3;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.cfg-more-summary:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Итог — графитовая карточка справа: сумма крупно, тем же шрифтом */
+.cfg-aside {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.cfg-result {
+  --on-scene: var(--on-deep);
+  --on-scene-soft: var(--on-deep-soft);
+  --on-scene-line: var(--on-deep-line);
+  --brand-on-scene: var(--brand-on-deep);
+  position: relative;
+  overflow: hidden;
+  gap: 1rem;
+  padding: clamp(1.5rem, 1.1rem + 1.2vw, 2.25rem);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--deep);
+  color: var(--on-deep);
+}
+
+.cfg-result-title {
+  color: var(--on-deep);
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+.cfg-result-list {
+  gap: 0.5rem;
+}
+
+.cfg-result-list div {
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--on-deep-line);
+}
+
+.cfg-result-list dd {
+  color: var(--on-deep);
+}
+
+/* Сумма — крупно, с оранжевой чертой слева, как размерная метка */
+.cfg-total {
+  display: grid;
+  justify-content: stretch;
+  gap: 0.375rem;
+  padding: 0.25rem 0 0.25rem 1rem;
+  border-top: 0;
+  border-left: 3px solid var(--brand);
+  color: var(--on-deep-soft);
+  font-size: var(--fs-label);
+  font-weight: 500;
+}
+
+.cfg-total-value {
+  color: #FFFFFF;
+  font-size: clamp(1.75rem, 1.2rem + 1.4vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.cfg-warning {
+  color: var(--on-deep);
+  border-left-color: var(--brand);
+}
+
+.cfg-note,
+.cfg-examples-list {
+  color: var(--on-deep-soft);
+}
+
+.cfg-submit {
+  gap: 0.625rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.cfg-submit .btn {
+  justify-self: stretch;
+}
+
+.cfg-submit-note {
+  color: var(--muted);
+}
+
+@media (min-width: 900px) {
+  .cfg-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cfg-intro {
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 21rem);
+    align-items: end;
+    gap: 2rem;
+  }
+
+  .cfg-plan {
+    max-width: none;
+  }
+}
+
+@media (min-width: 1000px) {
+  /* Вопросы — слева, итог «прилипает» справа */
+  .cfg-form {
+    grid-template-columns: minmax(0, 1.5fr) minmax(20rem, 1fr);
+    align-items: start;
+    column-gap: 1rem;
+  }
+
+  .cfg-form > .field,
+  .cfg-form > .cfg-more {
+    grid-column: 1;
+  }
+
+  .cfg-aside {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    grid-column: 2;
+    grid-row: 1 / span 6;
+  }
+
+  .cfg-result {
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+/* ---------- О компании: цифры на графите ---------- */
+
+.wow-stack > .section.about.is-paper {
+  --on-scene: var(--on-deep);
+  --on-scene-soft: var(--on-deep-soft);
+  background: var(--deep);
+  color: var(--on-deep);
+}
+
+.wow-stack .about .section-lead {
+  color: var(--on-deep-soft);
+}
+
+.stats {
+  gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+}
+
+.stat {
+  gap: 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--on-deep-line);
+}
+
+.stat-value {
+  color: var(--on-deep);
+  font-size: clamp(3rem, 19cqi, 6rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+}
+
+.stat-suffix {
+  color: var(--brand-on-deep);
+}
+
+.stat-label {
+  color: var(--on-deep-soft);
+  font-size: var(--fs-body);
+}
+
+.stats-more {
+  border-top-color: var(--on-deep-line);
+  color: var(--on-deep-soft);
+}
+
+.stats-more strong {
+  color: var(--on-deep);
+}
+
+/* ---------- Отзывы и клиенты ---------- */
+
+.client-logo {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+.client-logo.is-dark {
+  border-color: var(--deep);
+  background: var(--deep);
+}
+
+.review-card {
+  padding: 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.review-media {
+  overflow: hidden;
+  border-radius: var(--radius-media);
+}
+
+.wow-stack .review-caption,
+.wow-stack .review-description {
+  padding-inline: 0.5rem;
+  text-shadow: none;
+}
+
+.reviews-cta {
+  margin-top: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  padding-top: clamp(1.5rem, 1rem + 1vw, 2rem);
+  border-top: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-size: var(--fs-lead);
+  font-weight: 600;
+  text-shadow: none;
+}
+
+/* ---------- Вопросы: заголовок слева, вопросы справа ---------- */
+
+.faq-list {
+  display: grid;
+  gap: 0.5rem;
+  border: 0;
+}
+
+.faq-item {
+  padding: 0 clamp(1rem, 0.8rem + 0.8vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  transition: border-color var(--dur);
+}
+
+.faq-item.is-open {
+  border-color: var(--ink);
+}
+
+.faq-toggle {
+  min-height: 4.25rem;
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.faq-toggle:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-control);
+}
+
+.faq-toggle:hover .faq-question,
+.faq-item.is-open .faq-question {
+  color: var(--ink);
+}
+
+.faq-icon {
+  border-color: var(--line-strong);
+  background: var(--paper);
+}
+
+.faq-item.is-open .faq-icon {
+  border-color: var(--brand-strong);
+  background: var(--brand-strong);
+  color: #FFFFFF;
+}
+
+.faq-a p {
+  color: var(--ink-soft);
+}
+
+@media (min-width: 860px) {
+  .faq .section-head {
+    position: sticky;
+    top: calc(var(--header-h) + 2.5rem);
+    align-self: start;
+  }
+}
+
+/* ---------- Подвал: графитовая финальная панель, контакты — светлой карточкой внутри ----------
+   Видео в подвале больше нет: текст не лежит на кадре */
+
+.site-footer {
+  --on-scene: var(--on-deep);
+  --on-scene-soft: var(--on-deep-soft);
+  margin-top: 0;
+  padding: 0 var(--stack-pad) max(var(--stack-pad), env(safe-area-inset-bottom, 0px));
+  background: var(--edge);
+  color: var(--on-deep);
+  text-shadow: none;
+}
+
+.footer-inner {
+  max-width: none;
+  gap: 1.25rem;
+  padding: clamp(2.5rem, 1.5rem + 4vw, 6rem) clamp(1.25rem, 1rem + 3vw, 4rem) clamp(1.25rem, 1rem + 2vw, 2.5rem);
+  border-radius: var(--radius-panel);
+  background: var(--deep);
+}
+
+.footer-logo {
+  height: 3rem;
+  margin-bottom: 0.5rem;
+  color: var(--on-deep);
+}
+
+.footer-title {
+  max-width: 14em;
+  color: var(--on-deep);
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  font-weight: var(--fw-display);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+}
+
+.footer-lead {
+  max-width: 36ch;
+  color: var(--on-deep-soft);
+  font-size: var(--fs-lead);
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.footer-inner > .btn-primary:focus-visible {
+  outline-color: var(--brand-on-deep);
+}
+
+.footer-card {
+  display: grid;
+  gap: 1.5rem;
+  width: 100%;
+  margin: clamp(1.5rem, 1rem + 2vw, 3rem) 0 0;
+  padding: clamp(1.5rem, 1rem + 1.5vw, 2.5rem) clamp(1.25rem, 1rem + 1.5vw, 2.5rem) max(clamp(1.5rem, 1rem + 1.5vw, 2.5rem), var(--fab-clearance));
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.footer-card .footer-contacts {
+  margin: 0;
+}
+
+.footer-contact-label,
+.footer-socials-title,
+.footer-copy {
+  color: var(--muted);
+}
+
+.footer-contact a:not(.copy-btn) {
+  color: var(--ink);
+}
+
+.footer-card .copy-btn {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.footer-card .copy-btn:hover {
+  border-color: var(--ink);
+}
+
+.footer-social {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.footer-copy {
+  margin: 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- Плавающая кнопка ---------- */
+
+.fab-button {
+  box-shadow: 0 0 0 4px rgb(255 255 255 / 0.6), var(--shadow-float);
+}
+
+.fab-menu {
+  border-radius: var(--radius-card);
+}
+
+/* ---------- Шторки разделов и окна ---------- */
+
+.backdrop {
+  background: rgb(var(--shade) / 0.5);
+}
+
+.sheet,
+.modal {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: var(--shadow-lift);
+}
+
+.sheet {
+  top: calc(var(--header-h) + 1.25rem + env(safe-area-inset-top, 0px));
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+}
+
+.sheet-bar {
+  padding-block: 1.25rem;
+  background: var(--paper);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.sheet-title {
+  font-size: clamp(1.75rem, 1.2rem + 2.5vw, 3.5rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+@media (min-width: 860px) {
+  .sheet {
+    top: calc(var(--header-h) + 2rem);
+    width: min(80rem, 100% - 2 * var(--gutter));
+    max-height: calc(100svh - var(--header-h) - 3.5rem);
+    border-radius: var(--radius-panel);
+  }
+}
+
+.modal {
+  border-radius: var(--radius-panel);
+}
+
+.modal-title {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.modal-lead {
+  color: var(--muted);
+}
+
+.field input,
+.field textarea,
+.field select {
+  border-radius: var(--radius-control);
+}
+
+/* Портфолио в шторке */
+
+.pf-toggle,
+.pf-option,
+.year-tab,
+.pf-reset {
+  border-radius: var(--radius-pill);
+}
+
+.pf-toggle {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.pf-filters {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.pf-option {
+  border-color: var(--line);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.pf-option[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.pf-option[aria-pressed="true"] .pf-icon-wall {
+  stroke: var(--brand-on-deep);
+}
+
+.year-tabs {
+  gap: 0.375rem;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 0 var(--space-6);
+  padding: 0.3125rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--edge);
+}
+
+.year-tab {
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+}
+
+.year-tab[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 2px 8px -4px rgb(var(--shade) / 0.45);
+}
+
+.year-tab[aria-selected="true"] .year-count {
+  color: var(--brand-text);
+}
+
+.exhibition-title {
+  font-size: clamp(1.375rem, 1.1rem + 1vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.exhibition-count {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.stand-grid {
+  align-items: stretch;
+}
+
+@media (min-width: 860px) {
+  .stand-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  }
+}
+
+/* Узкий экран: карточка портфолио — одна колонка, иначе текст и кнопки не помещаются */
+@media (max-width: 639px) {
+  .stand-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.stand-title {
+  padding: 0.875rem 0.5rem 0;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.stand-meta {
+  padding-inline: 0.5rem;
+  color: var(--muted);
+}
+
+.stand-video {
+  margin: 0.5rem 0.5rem 0;
+}
+
+/* Число фото на снимке — сплошная графитовая метка: читается на любом фото */
+.badge {
+  border-radius: var(--radius-pill);
+  background: var(--deep);
+  color: var(--on-deep);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font-weight: 600;
+}
+
+/* Контакты в шторке */
+
+.contact-item {
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.social-link {
+  border-radius: var(--radius-pill);
+}
+
+/* Галерея */
+
+.gallery-stage {
+  border-radius: var(--radius-media);
+}
+
+.gallery-thumb {
+  border-radius: 0.5rem;
+}
+
+/* ---------- Карточка проекта — ссылка на его страницу ---------- */
+
+.project-open,
+.stand-open,
+.sheet a.stand-open {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Вся карточка — одна ссылка: наведение и фокус видны на рамке карточки */
+.stand-card:has(.stand-open:hover),
+.project-card:has(.project-open:hover) {
+  border-color: var(--ink);
+}
+
+.project-open:hover .project-event,
+.stand-open:hover .stand-title {
+  text-decoration: underline;
+  text-decoration-color: var(--brand);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.stand-open {
+  height: 100%;
+  align-content: start;
+  padding-bottom: 0.5rem;
+}
+
+.stand-event {
+  padding: 0.875rem 0.5rem 0;
+  color: var(--muted);
+  font-size: var(--fs-label);
+  font-weight: 500;
+}
+
+.stand-card .stand-title {
+  padding-top: 0.25rem;
+}
+
+.stand-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  padding: 0.375rem 0.5rem 0;
+  color: var(--ink-soft);
+  font-size: var(--fs-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.stand-facts > span + span {
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--line);
+}
+
+/* ---------- Окно проекта поверх шторки «Портфолио» ---------- */
+
+/* Размер и место — как у шторки: --pd-* project-dialog.js берёт с самой шторки на экране. Оформление —
+   то же, что у .sheet (граница, бумага, скругление, тень). Без скрипта (прямая ссылка, окно открыто
+   атрибутом open) — те же правила шторки по CSS */
+.project-dialog {
+  position: fixed;
+  inset: auto;
+  top: var(--pd-top, calc(var(--header-h) + 1.25rem + env(safe-area-inset-top, 0px)));
+  left: var(--pd-left, 0);
+  z-index: 60;
+  width: var(--pd-width, 100%);
+  height: var(--pd-height, calc(100dvh - var(--header-h) - 1.25rem - env(safe-area-inset-top, 0px)));
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  background: var(--paper);
+  box-shadow: var(--shadow-lift);
+  color: var(--ink);
+}
+
+@media (min-width: 860px) {
+  .project-dialog {
+    top: var(--pd-top, calc(var(--header-h) + 2rem));
+    left: var(--pd-left, calc((100% - min(80rem, 100% - 2 * var(--gutter))) / 2));
+    width: var(--pd-width, min(80rem, 100% - 2 * var(--gutter)));
+    height: var(--pd-height, calc(100svh - var(--header-h) - 3.5rem));
+    border-radius: var(--radius-panel);
+  }
+}
+
+/* Шторка под окном уже затемнила страницу — второе затемнение не нужно */
+.project-dialog::backdrop {
+  background: transparent;
+}
+
+.project-dialog:focus {
+  outline: none;
+}
+
+.project-dialog[aria-busy="true"] .pd-body {
+  opacity: 0.55;
+  transition: opacity 0.2s 0.15s;
+}
+
+/* Полоса окна — как у шторки: липкая, сплошная, «Закрыть» справа */
+.pd-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem var(--gutter);
+  background: var(--paper);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.pd-position {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.pd-close svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.pd-status {
+  margin: 1rem var(--gutter) 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--error);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--error-text);
+  font-weight: 600;
+}
+
+.pd-body {
+  display: grid;
+  gap: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  padding: clamp(1.25rem, 1rem + 1.5vw, 2.5rem) var(--gutter) max(2rem, var(--fab-clearance));
+}
+
+@media (min-width: 860px) {
+  .pd-bar,
+  .pd-body {
+    padding-inline: var(--space-7);
+  }
+}
+
+/* Первый экран окна: текст слева, обложка справа */
+.pd-hero {
+  display: grid;
+  gap: clamp(1.25rem, 1rem + 1.5vw, 2.5rem);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .pd-hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+}
+
+.project-title-main {
+  margin: 0;
+  font-size: clamp(2.25rem, 1.4rem + 3vw, 4.25rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.project-title-main:focus {
+  outline: none;
+}
+
+.project-title-main:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.project-title-main::before {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 0.5625rem;
+  margin-bottom: 1.25rem;
+  border-inline: 1.5px solid var(--brand);
+  background: linear-gradient(var(--brand), var(--brand)) center / 100% 1.5px no-repeat;
+}
+
+.project-where {
+  margin: 1rem 0 0;
+  color: var(--ink);
+  font-size: var(--fs-lead);
+  font-weight: 600;
+}
+
+.project-intro {
+  max-width: 38rem;
+  margin: 0.75rem 0 0;
+  color: var(--ink-soft);
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+}
+
+.project-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-top: clamp(1.25rem, 1rem + 1vw, 2rem);
+}
+
+.project-cover-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--edge);
+  cursor: zoom-in;
+}
+
+.project-cover-open img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.project-cover-open:focus-visible,
+.project-photos button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Разделы окна */
+.pd-section {
+  padding-top: clamp(1.5rem, 1rem + 1vw, 2.25rem);
+  border-top: 1px solid var(--line);
+}
+
+.pd-heading {
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.pd-count {
+  color: var(--muted);
+  font-size: 0.6em;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* О проекте: рассказ слева, факты справа; без рассказа — только факты во всю ширину */
+.pd-about {
+  display: grid;
+  gap: 1.5rem 3rem;
+}
+
+@media (min-width: 900px) {
+  .pd-about:not(.is-facts-only) {
+    grid-template-columns: minmax(0, 7fr) minmax(16rem, 4fr);
+    align-items: start;
+  }
+}
+
+.is-facts-only .pd-heading {
+  margin-bottom: 0;
+}
+
+.project-story {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 44rem;
+}
+
+.story-part h4 {
+  margin: 0 0 0.5rem;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.story-part p {
+  margin: 0 0 0.75rem;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+.project-facts-list {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.pd-about:not(.is-facts-only) .project-facts-list {
+  flex-direction: column;
+}
+
+/* Строки фактов тянутся по ширине — последняя строка без пустых ячеек */
+.project-facts-list div {
+  flex: 1 1 8.5rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 1px 0 0 var(--line);
+}
+
+.project-facts-list dt {
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+.project-facts-list dd {
+  margin: 0.25rem 0 0;
+  color: var(--ink);
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Фото — сеткой; каждое открывает галерею с этого снимка */
+.project-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-photos button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-media);
+  background: var(--edge);
+  cursor: zoom-in;
+}
+
+.project-photos img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  transition: opacity var(--dur);
+}
+
+.project-photos button:hover img {
+  opacity: 0.88;
+}
+
+@media (max-width: 639px) {
+  .project-photos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+}
+
+/* Призыв — графитовая плашка с одной оранжевой кнопкой */
+.pd-cta {
+  display: grid;
+  gap: 1.25rem;
+  align-items: end;
+  padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--deep);
+  color: var(--on-deep);
+}
+
+.pd-cta .pd-heading {
+  margin-bottom: 0.5rem;
+  color: var(--on-deep);
+}
+
+.pd-cta p {
+  max-width: 34rem;
+  margin: 0;
+  color: var(--on-deep-soft);
+}
+
+.pd-cta .btn {
+  justify-self: start;
+}
+
+.pd-cta .btn-primary:focus-visible {
+  outline-color: var(--brand-on-deep);
+}
+
+@media (min-width: 860px) {
+  .pd-cta {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+/* Предыдущий / следующий проект */
+.project-nav-grid {
+  display: grid;
+  gap: 0.75rem;
+}
+
+@media (min-width: 760px) {
+  .project-nav-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.project-nav-card {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  min-height: 6.5rem;
+  padding: 0.625rem 1.25rem 0.625rem 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color var(--dur);
+}
+
+.project-nav-card[rel="next"] {
+  grid-template-columns: minmax(0, 1fr) 7rem;
+  padding: 0.625rem 0.625rem 0.625rem 1.25rem;
+  text-align: right;
+}
+
+.project-nav-card[rel="next"] .project-nav-media {
+  order: 2;
+}
+
+.project-nav-card.is-all {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 1.25rem;
+}
+
+.project-nav-card:hover {
+  border-color: var(--ink);
+}
+
+.project-nav-card:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.project-nav-media {
+  overflow: hidden;
+  border-radius: var(--radius-media);
+  background: var(--edge);
+}
+
+.project-nav-media img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.project-nav-text {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.project-nav-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--muted);
+  font-size: var(--fs-label);
+  font-weight: 500;
+}
+
+.project-nav-card[rel="next"] .project-nav-label {
+  justify-content: flex-end;
+}
+
+.project-nav-label svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: var(--brand-strong);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.project-nav-title {
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.project-nav-meta {
+  color: var(--muted);
+  font-size: var(--fs-label);
+}
+
+@media (max-width: 479px) {
+  .project-nav-card,
+  .project-nav-card[rel="next"] {
+    grid-template-columns: 5rem minmax(0, 1fr);
+    padding: 0.5rem 1rem 0.5rem 0.5rem;
+    text-align: left;
+  }
+
+  .project-nav-card[rel="next"] .project-nav-media {
+    order: 0;
+  }
+
+  .project-nav-card[rel="next"] .project-nav-label {
+    justify-content: flex-start;
+  }
+}
+
+/* ---------- Типографика: роли шрифтов ----------
+   Noto Serif Display — только крупные заголовки (от ~28 px): там его тонкие штрихи читаются и дают
+   характер. Всё мелкое — заголовки карточек, легенды, вопросы, кнопки, подписи — Golos Text, плотнее и
+   без тонких штрихов. Обычный регистр предложения; трекинг отрицательный только у крупных заголовков */
+
+.wow-stack .section-title,
+.wow-stack .projects-head .section-title,
+.sheet-title,
+.project-title-main,
+.modal-title,
+.pd-heading,
+.exhibition-title {
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  letter-spacing: -0.015em;
+}
+
+.wow-stack .section-title,
+.wow-stack .projects-head .section-title {
+  font-size: var(--fs-h2);
+  line-height: 1.04;
+}
+
+.sheet-title {
+  font-size: clamp(2rem, 1.4rem + 2vw, 3.25rem);
+  line-height: 1.04;
+}
+
+.project-title-main {
+  font-size: clamp(2.25rem, 1.5rem + 2.4vw, 3.75rem);
+  line-height: 1.04;
+}
+
+.pd-heading {
+  font-size: clamp(1.625rem, 1.3rem + 1vw, 2.25rem);
+  line-height: 1.1;
+}
+
+.pd-count {
+  font-family: var(--font);
+}
+
+.exhibition-title {
+  font-size: clamp(1.625rem, 1.3rem + 1vw, 2.25rem);
+  line-height: 1.1;
+}
+
+.exhibition-count {
+  font-family: var(--font);
+  font-size: var(--fs-label);
+}
+
+.modal-title {
+  font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+  line-height: 1.1;
+}
+
+/* Цифры компании и сумма калькулятора — антиквой: спокойные крупные цифры */
+.stat-value,
+.cfg-total-value,
+.cfg-area-value {
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.stat-value {
+  font-size: clamp(3rem, 17cqi, 5.5rem);
+  line-height: 1;
+}
+
+/* Мелкие заголовки — Golos, полужирный, без сжатия */
+.project-event,
+.stand-title,
+.project-nav-title,
+.cfg-form > .field > legend,
+.cfg-more-summary,
+.cfg-result-title,
+.story-part h4,
+.faq-toggle,
+.pd-cta .pd-heading {
+  font-family: var(--font);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.project-event,
+.stand-title,
+.project-nav-title,
+.cfg-form > .field > legend,
+.cfg-more-summary,
+.cfg-result-title,
+.story-part h4 {
+  font-size: clamp(1.125rem, 1.07rem + 0.25vw, 1.3125rem);
+  line-height: 1.25;
+}
+
+.pd-cta .pd-heading {
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: clamp(1.625rem, 1.3rem + 1vw, 2.25rem);
+}
+
+/* Основной текст и управление — не мельче 16 px, обычная насыщенность — 400, подписи — 500 */
+body {
+  font-family: var(--font);
+  line-height: 1.6;
+}
+
+.section-lead,
+.wow-stack .section-lead,
+.project-intro,
+.story-part p,
+.faq-a p {
+  line-height: 1.6;
+}
+
+.btn,
+.chip span,
+.pf-option,
+.year-tab,
+.site-nav a,
+.projects-all,
+.card-next,
+.crumbs {
+  font-family: var(--font);
+}
+
+.btn {
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+
+.project-facts,
+.stand-facts,
+.stand-event,
+.project-more,
+.cfg-level-text,
+.cfg-submit-note,
+.cfg-plan-caption,
+.review-caption,
+.stat-label {
+  font-size: var(--fs-label);
+}
+
+.cfg-note,
+.cfg-examples-list,
+.pd-position,
+.project-facts-list dt,
+.footer-contact-label,
+.footer-socials-title,
+.footer-copy,
+.badge {
+  font-size: var(--fs-small);
+}
+
+.project-facts-list dd {
+  font-family: var(--font);
+  font-weight: 600;
+}
+
+/* Плитки типа стенда и чипсы — 16 px, полужирный текст выбранного */
+.chip span,
+.cfg-form .chip span {
+  font-size: var(--fs-label);
+}
+
+.chip input:checked + span {
+  font-weight: 600;
+}
