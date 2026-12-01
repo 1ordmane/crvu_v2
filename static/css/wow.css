@@ -401,7 +401,7 @@ body {
   margin: 0;
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: clamp(2.125rem, 1.4rem + 2.6vw, 4.25rem);
+  font-size: clamp(2.25rem, 1.5rem + 2.8vw, 4.5rem);
   font-weight: var(--fw-display);
   line-height: 1.02;
   letter-spacing: -0.015em;
@@ -643,8 +643,10 @@ body {
     padding: clamp(1.5rem, 1rem + 1.5vw, 3rem) 0 clamp(1.5rem, 1rem + 1.5vw, 3rem) clamp(1.5rem, 1rem + 1.75vw, 3.25rem);
   }
 
+  /* Заголовок крупнее на широких экранах (+5–11 %); до ≈1150 px — прежний размер: колонка текста
+     там уже по ширине слова «Выставочные» */
   .hero-title {
-    font-size: clamp(1.75rem, 0.9rem + 2.45vw, 4.5rem);
+    font-size: clamp(1.75rem, max(0.9rem + 2.45vw, 0.29rem + 3.3vw), 4.75rem);
   }
 
   .hero-actions {
