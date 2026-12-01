@@ -744,11 +744,15 @@
       const name = form.elements.name.value.trim();
       const contact = form.elements.contact.value.trim();
       const message = form.elements.message.value.trim();
-      const body = [
+      // CRVU WOW: в письме — отметка о согласии на обработку персональных данных (текст галочки и редакция)
+      const consentBox = form.querySelector("[data-consent]");
+      const consentLine = consentBox && consentBox.checked && form.dataset.consentLine
+        ? "\n\n" + form.dataset.consentLine : "";
+      const body = ([
         (form.dataset.bodyName || "Имя") + ": " + name,
         (form.dataset.bodyContact || "Контакт") + ": " + contact,
         message ? "\n" + message : "",
-      ].join("\n").trim();
+      ].join("\n").trim() + consentLine).trim();
       if (!email) {
         setStatus(form.dataset.offlineMessage || "Онлайн-отправка заявок пока не подключена.");
         return;
@@ -913,11 +917,14 @@
       event.preventDefault();
       if (sending) return;                                   // повторное нажатие во время отправки
       const wrong = contactError(input.value);
+      // CRVU WOW: обязательная галочка согласия с политикой (legal.js) — проверяется вместе с контактом
+      const agreed = !(window.CRVU && window.CRVU.consentOk) || window.CRVU.consentOk(form, !wrong);
       if (wrong) {
         showError(say(wrong, "Проверьте телефон или email."));
         input.focus();
         return;
       }
+      if (!agreed) return;
       showError("");
       setStatus("");
       // Статическая сборка без адреса приёма заявок (data-action нет): не отправляем и не показываем
@@ -932,6 +939,9 @@
       const body = new FormData();
       body.set("contact", input.value.trim());
       body.set("website", trap ? trap.value : "");
+      // CRVU WOW: версия текста согласия, с которым человек согласился, — сервер записывает её в заявку
+      const consentBox = form.querySelector("[data-consent]");
+      if (consentBox && consentBox.checked) body.set("consent", consentBox.value);
       Object.keys(stand.params).forEach((key) => body.set(key, stand.params[key]));
 
       sending = true;

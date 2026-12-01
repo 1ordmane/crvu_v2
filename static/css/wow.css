@@ -2609,3 +2609,204 @@ body {
 .chip input:checked + span {
   font-weight: 600;
 }
+
+/* ---------- Юридические тексты с crvu.ru: политика, согласие в формах, cookies, подвал (CRVU WOW) ---------- */
+
+.legal-doc {
+  max-width: 46rem;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.legal-doc p {
+  margin: 0 0 0.5rem;
+}
+
+.legal-doc-title {
+  margin-bottom: 1rem;
+  color: var(--ink);
+  font-size: 1.125rem;
+}
+
+.legal-doc-heading {
+  margin: 1.75rem 0 0.625rem;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.legal-doc-list {
+  margin: 0 0 0.75rem;
+  padding-left: 1.25rem;
+}
+
+.legal-doc-list li {
+  margin-bottom: 0.25rem;
+}
+
+.legal-doc-list li::marker {
+  color: var(--brand);
+}
+
+.consent-field .consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.consent-field .consent input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0.125rem 0 0;
+  padding: 0;
+  border: 0;
+  accent-color: var(--brand-strong);
+}
+
+.consent-field .consent a,
+.cookie-notice-text a,
+.footer-legal a {
+  color: var(--brand-text);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.consent-field .field-error {
+  margin-top: 0.375rem;
+}
+
+.cookie-notice {
+  position: fixed;
+  left: max(var(--gutter), calc(env(safe-area-inset-left, 0px) + 0.75rem));
+  bottom: var(--fab-offset);
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: min(700px, 100% - 2 * var(--gutter) - 13rem);
+  padding: 0.875rem 1rem 0.875rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1rem 2.5rem -1rem rgb(var(--shade) / 0.35);
+}
+
+.cookie-notice[hidden] {
+  display: none;
+}
+
+.cookie-notice-text {
+  flex: 1;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.cookie-notice-btn {
+  flex: none;
+  min-width: 4.5rem;
+}
+
+/* Телефон: над плавающей кнопкой «Связаться», во всю ширину */
+@media (max-width: 699px) {
+  .cookie-notice {
+    right: var(--gutter);
+    bottom: calc(var(--fab-offset) + var(--fab-size) + 0.75rem);
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    width: auto;
+    padding: 0.75rem 0.875rem 0.75rem 1rem;
+  }
+
+  .cookie-notice-text {
+    flex-basis: 100%;
+    font-size: 0.875rem;
+  }
+
+  .cookie-notice-btn {
+    margin-left: auto;
+    min-height: 2.5rem;
+  }
+}
+
+.footer-legal {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.footer-legal p {
+  margin: 0;
+}
+
+.footer-legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.consent-note {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.consent-note a {
+  color: var(--brand-text);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.legal-doc-updated {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.legal-operator {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0.5rem 0 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.legal-operator div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) 1fr;
+  gap: 1rem;
+}
+
+.legal-operator dt {
+  color: var(--muted);
+}
+
+.legal-operator dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+@media (max-width: 479px) {
+  .legal-operator div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
